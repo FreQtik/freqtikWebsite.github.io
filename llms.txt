@@ -51,4 +51,4 @@ Legal pages containing required personal information are intentionally excluded 
 ## Custom tools and workflows
 
 <!-- FQ_WORKFLOWS_REFERENCE_V1 -->
-- [Tools & Workflows](https://freqtik.com/workflows.html): independent development, workflow automation, functional prototypes and custom desktop/browser tools for bounded, practical tasks. Open to project discussions, collaboration and employment opportunities. Enquiries: freqtiksup@gmail.com.
+- [Tools & Workflows](https://freqtik.com/workflows.html): custom digital tools, workflow automation and functional prototypes for individuals, independent professionals and small teams. Initial enquiry, scoped feasibility assessment and iterative development. [Deutsch](https://freqtik.com/workflows-de.html). Enquiries: freqtiksup@gmail.com.
