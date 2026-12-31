@@ -94,3 +94,6 @@ Free Windows VST3 tape-motion effect. Manual Stop/Start, repeating DOWN/UP patte
 
 <!-- FQ_WORKFLOWS_REFERENCE_V1 -->
 - [Tools & Workflows](https://freqtik.com/workflows.html): custom digital tools, workflow automation and functional prototypes for individuals, independent professionals and small teams. Initial enquiry, scoped feasibility assessment and iterative development. [Deutsch](https://freqtik.com/workflows-de.html). Enquiries: freqtiksup@gmail.com.
+
+## PixelMath Surface Lab
+- [PixelMath Surface Lab](https://freqtik.com/pixelmath-surface-lab.html): free browser-based procedural texture, height map and normal map generator with editable mathematical recipes, optional external AI-assisted JSON import and local rendering.

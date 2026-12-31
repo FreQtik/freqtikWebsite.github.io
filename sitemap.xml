@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://freqtik.com/about.html</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -263,4 +263,8 @@
 <url><loc>https://freqtik.com/docs/impulse-anvil/getting-started/guided-learning/</loc><lastmod>2026-08-22</lastmod></url>
 <url><loc>https://freqtik.com/learn/impulse-anvil-basics/</loc><lastmod>2026-08-22</lastmod></url>
   <url><loc>https://freqtik.com/tape-stop.html</loc><lastmod>2026-11-21</lastmod></url>
+  <url>
+    <loc>https://freqtik.com/pixelmath-surface-lab.html</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
 </urlset>

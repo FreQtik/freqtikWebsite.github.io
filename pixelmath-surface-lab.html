@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PixelMath Surface Lab — FreQtik</title>
+<meta name="description" content="Create procedural grayscale textures, height maps and normal maps in your browser. Editable mathematical recipes, optional external AI assistance and PNG export for creative workflows including Spectral Terrain.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://freqtik.com/pixelmath-surface-lab.html">
+<meta property="og:title" content="PixelMath Surface Lab — FreQtik">
+<meta property="og:description" content="Free browser-based procedural texture and height map generator with editable recipes.">
+<meta property="og:url" content="https://freqtik.com/pixelmath-surface-lab.html">
+<meta property="og:type" content="website">
+<meta name="author" content="FreQtik">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PixelMath Surface Lab","url":"https://freqtik.com/pixelmath-surface-lab.html","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","description":"Procedural grayscale texture, height map and normal map generator with editable recipes and optional external AI assistance.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"creator":{"@type":"Organization","name":"FreQtik","url":"https://freqtik.com/"}}</script>
+<style>
+:root{
+  --bg:#0b0d10;--panel:#11151a;--panel2:#151a20;--line:#262d35;--text:#e8edf2;--muted:#8e9aa8;
+  --accent:#d8e0e8;--soft:#1b222a;--danger:#ffb4a8;--radius:12px;--shadow:0 18px 44px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box} html,body{height:100%} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit} button,select,input[type=number]{background:#171c22;border:1px solid var(--line);border-radius:8px} button{cursor:pointer;padding:8px 10px} button:hover{background:#1d242c;border-color:#39434d} button:active{transform:translateY(1px)}
+.app{height:100%;display:grid;grid-template-rows:56px minmax(0,1fr);min-width:980px}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:#0d1014;position:relative;z-index:4}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:8px}.brand strong{letter-spacing:.02em;font-size:15px}.brand span{color:var(--muted);font-size:11px}.topbar .spacer{flex:1}
+.topbar button,.topbar select{height:34px}.seedbox{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}.seedbox input{width:88px;height:34px;padding:0 8px}
+.layout{min-height:0;display:grid;grid-template-columns:310px minmax(420px,1fr) 320px}
+.sidebar{min-height:0;overflow:auto;background:var(--panel);border-right:1px solid var(--line);scrollbar-width:thin}.sidebar.right{border-right:0;border-left:1px solid var(--line)}
+.section{padding:14px;border-bottom:1px solid var(--line)} .section h3{margin:0 0 4px;font-size:12px;letter-spacing:.09em;text-transform:uppercase}.section .desc{font-size:11px;line-height:1.4;color:var(--muted);margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:8px 0}.row label{font-size:12px;color:#cbd3dc}.value{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px;min-width:46px;text-align:right}.row.full{grid-template-columns:1fr}.row select,.row input[type=number]{width:126px;padding:6px 8px}.row input[type=checkbox]{accent-color:#cfd7df}
+.rangeLine{display:grid;grid-template-columns:1fr 56px;gap:8px;align-items:center}.rangeLine input[type=range]{width:100%;accent-color:#bfc8d1}.rangeLine output{font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.stage{background:linear-gradient(180deg,#13181e,#11151a)} .stageBadge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid #3a444e;border-radius:6px;margin-right:7px;font-size:10px;color:#dfe6ed}
+.workspace{min-width:0;min-height:0;display:grid;grid-template-rows:42px minmax(0,1fr) 42px;background:#080a0d}
+.workspaceToolbar{display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);background:#0e1216;font-size:11px;color:var(--muted)}
+.miniSel{height:28px;padding:0 8px;font-size:11px;background:#171c22;border:1px solid var(--line);border-radius:8px;color:inherit}
+.workspaceToolbar .spacer{flex:1}.mini{padding:5px 8px;height:28px;font-size:11px}.toggle.active{background:#e4eaf0;color:#0a0c0f;border-color:#e4eaf0}
+.viewportWrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:
+linear-gradient(45deg,#11151a 25%,transparent 25%) 0 0/20px 20px,
+linear-gradient(45deg,transparent 75%,#11151a 75%) 0 0/20px 20px,
+linear-gradient(45deg,transparent 75%,#11151a 75%) 10px -10px/20px 20px,
+linear-gradient(45deg,#11151a 25%,#0c1014 25%) 10px -10px/20px 20px}
+#view{display:block;max-width:calc(100% - 34px);max-height:calc(100% - 34px);box-shadow:var(--shadow);image-rendering:auto;background:transparent;cursor:grab} #view.dragging{cursor:grabbing}
+.hud{position:absolute;left:20px;top:16px;background:rgba(7,9,12,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:8px 10px;font-size:11px;line-height:1.45;color:#aeb8c2;pointer-events:none}.hud b{color:#edf2f6;font-weight:600}
+.grabMarker{position:absolute;width:22px;height:22px;border:1px solid rgba(232,237,242,.82);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .12s ease;box-shadow:0 0 0 1px rgba(0,0,0,.35) inset}.grabMarker::before,.grabMarker::after{content:"";position:absolute;left:50%;top:50%;background:rgba(232,237,242,.92);transform:translate(-50%,-50%)}.grabMarker::before{width:1px;height:30px}.grabMarker::after{width:30px;height:1px}.grabMarker.on{opacity:1}
+.progress{position:absolute;left:20px;right:20px;bottom:14px;height:3px;background:#181e25;border-radius:3px;overflow:hidden;opacity:0;transition:opacity .15s}.progress.on{opacity:1}.progress i{display:block;width:25%;height:100%;background:#dfe5eb;animation:ind 1s infinite ease-in-out}@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(500%)}}
+.statusbar{display:flex;align-items:center;padding:0 12px;border-top:1px solid var(--line);background:#0e1216;font-size:11px;color:var(--muted);gap:14px}.statusbar .spacer{flex:1}.dot{width:7px;height:7px;border-radius:50%;background:#6f7d8b;display:inline-block;margin-right:6px}.dot.ready{background:#cfd7df}
+.card{padding:10px 11px;border:1px solid var(--line);background:#151a20;border-radius:10px;margin:8px 0}.card strong{font-size:12px}.card p{font-size:11px;line-height:1.45;color:var(--muted);margin:5px 0 0}
+.exportGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.exportGrid button{font-size:11px;min-height:34px}.wide{grid-column:1/-1}
+.presetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.presetGrid button{font-size:11px;padding:7px 6px}.help{font-size:11px;color:var(--muted);line-height:1.5}.help b{color:#dbe2e8}.kbd{display:inline-block;border:1px solid #35404a;border-bottom-width:2px;background:#171c22;border-radius:5px;padding:1px 5px;color:#cfd7df;font-size:10px}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}.warning{color:var(--danger)}
+@media(max-width:1100px){.layout{grid-template-columns:280px minmax(380px,1fr) 290px}.section{padding:12px}}
+
+.homeLink{color:var(--muted);font-size:12px;text-decoration:none;white-space:nowrap}.homeLink:hover{color:var(--text)}.aiTrigger{border-color:#516958;background:#202d26;color:#c5e1c9}.aiTrigger:hover{background:#293b30}.aiDialog{width:min(660px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid #3a454b;border-radius:14px;padding:22px;box-shadow:var(--shadow)}.aiDialog::backdrop{background:#05070acc}.aiDialog h2{margin:0;font-size:19px}.aiDialog p,.aiDialog label{font-size:13px;line-height:1.55;color:#b8c2cd}.aiDialog label{display:block;font-weight:600;margin:12px 0 5px}.aiDialog textarea{width:100%;resize:vertical;min-height:75px;border:1px solid var(--line);border-radius:8px;background:#0b0e12;color:var(--text);padding:10px;font:inherit;font-size:13px}.aiDialog #aiResult{min-height:130px;font-family:ui-monospace,monospace}.aiDialog .dialogHead,.aiActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dialogHead h2{flex:1}.aiActions button{font-size:12px}.dropZone{border:1px dashed #53616d;border-radius:8px;padding:13px;text-align:center;color:#c0cbd6;font-size:12px;margin:10px 0}.dropZone.over,.viewportWrap.over{outline:2px solid #a9d2b1;outline-offset:-3px}.aiMsg{min-height:22px;font-size:12px;color:#c5e1c9;overflow-wrap:anywhere}.aiMsg.error{color:var(--danger)}.statusbar{min-width:0}.statusbar span{min-width:0;overflow-wrap:anywhere}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b0d7b8;outline-offset:2px}.site-note a{color:var(--accent)}
+@media(max-width:1050px){html,body{height:auto;min-height:100%;overflow:auto}.app{height:auto;min-width:0;grid-template-rows:auto auto}.topbar{flex-wrap:wrap;padding:9px;gap:7px}.brand{flex:1 1 190px}.topbar .spacer{display:none}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto}.workspace{grid-column:1/-1;grid-row:1;min-height:420px;height:60vh}.sidebar{overflow:visible}.sidebar.right{border-left:1px solid var(--line)}.workspaceToolbar{flex-wrap:wrap;padding:6px;min-height:42px}.workspace{grid-template-rows:auto minmax(0,1fr) auto}.statusbar{flex-wrap:wrap;padding:8px;gap:6px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row select,.row input[type=number]{width:100%}.rangeLine{grid-template-columns:minmax(0,1fr) 40px}}
+@media(max-width:620px){.layout{grid-template-columns:minmax(0,1fr)}.workspace{height:56vh;min-height:340px}.sidebar.right{border-left:0}.topbar button{font-size:12px}.hud{font-size:10px;left:8px;top:8px}.statusbar .spacer{display:none}.aiDialog{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><strong>PixelMath Surface Lab</strong><span>v1.2.0</span></div>
+    <a class="homeLink" href="https://freqtik.com/about.html">← FreQtik</a>
+    <button class="aiTrigger" id="aiOpen">AI recipe</button>
+    <button id="randomSurfaceBtn" title="Generate a new full surface recipe">Random surface</button>
+    <button id="randomizeBtn" title="Keep the current recipe but choose a new deterministic seed">Random seed</button>
+    <button id="mutateBtn" title="Small intelligent mutation of multiple parameters">Mutate</button>
+    <div class="seedbox">Seed <input id="seedInput" type="number" min="1" max="2147483646" step="1" /></div>
+    <div class="spacer"></div>
+    <button id="undoBtn">Undo</button>
+    <button id="redoBtn">Redo</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="section stage">
+        <h3><span class="stageBadge">1</span>Pixel Growth — micro material</h3>
+        <div class="desc">Build the smallest material language: cells grow into neighbors under directional and stochastic rules. This becomes the fine surface carried by larger forms.</div>
+        <div class="row"><label>Neighbor topology</label><select data-key="neighborMode"><option value="seeded">Seeded subset</option><option value="all">All 8 neighbors</option><option value="cardinal">Orthogonal</option><option value="diagonal">Diagonal</option><option value="branch">Directional branch</option></select></div>
+        <div class="row"><label>Cell density</label><div class="rangeLine"><input data-key="microDensity" type="range" min="0.01" max="0.65" step="0.01"><output></output></div></div>
+        <div class="row"><label>Growth passes</label><div class="rangeLine"><input data-key="microSteps" type="range" min="0" max="18" step="1"><output></output></div></div>
+        <div class="row"><label>Growth threshold</label><div class="rangeLine"><input data-key="microThreshold" type="range" min="0.08" max="0.85" step="0.01"><output></output></div></div>
+        <div class="row"><label>Direction</label><div class="rangeLine"><input data-key="microAngle" type="range" min="0" max="360" step="1"><output data-suffix="°"></output></div></div>
+        <div class="row"><label>Directional force</label><div class="rangeLine"><input data-key="microBias" type="range" min="0" max="1.8" step="0.01"><output></output></div></div>
+        <div class="row"><label>Mutation / branching</label><div class="rangeLine"><input data-key="microMutation" type="range" min="0" max="1" step="0.01"><output></output></div></div>
+        <div class="row"><label>Cell smoothing</label><div class="rangeLine"><input data-key="microSmooth" type="range" min="0" max="5" step="1"><output></output></div></div>
+        <div class="row"><label>Micro scale</label><div class="rangeLine"><input data-key="microScale" type="range" min="0.5" max="14" step="0.1"><output></output></div></div>
+      </div>
+
+      <div class="section stage">
+        <h3><span class="stageBadge">2</span>Form Builder — meso shapes</h3>
+        <div class="desc">Wrap the micro material into larger mathematical forms: bark plates, scales, fibers, cells, cracks, pores or clouds.</div>
+        <div class="row"><label>Form family</label><select data-key="shapeType"><option value="bark">Bark plates</option><option value="scales">Scales</option><option value="fibers">Fibers</option><option value="cells">Cells</option><option value="cracks">Cracks</option><option value="pores">Pores</option><option value="clouds">Cloud masses</option><option value="none">Micro only</option></select></div>
+        <div class="row"><label>Form scale</label><div class="rangeLine"><input data-key="shapeScale" type="range" min="1" max="42" step="0.2"><output></output></div></div>
+        <div class="row"><label>Elongation</label><div class="rangeLine"><input data-key="shapeStretch" type="range" min="0.15" max="4" step="0.01"><output></output></div></div>
+        <div class="row"><label>Edge width</label><div class="rangeLine"><input data-key="shapeEdge" type="range" min="0.01" max="0.8" step="0.01"><output></output></div></div>
+        <div class="row"><label>Irregularity</label><div class="rangeLine"><input data-key="shapeJitter" type="range" min="0" max="1.4" step="0.01"><output></output></div></div>
+        <div class="row"><label>Material composite</label><select data-key="blendMode"><option value="multiply">Multiply</option><option value="relief">Relief</option><option value="carve">Carve</option><option value="inlay">Inlay</option><option value="maximum">Maximum</option><option value="minimum">Minimum</option></select></div>
+        <div class="row"><label>Micro inheritance</label><div class="rangeLine"><input data-key="textureDepth" type="range" min="0" max="1" step="0.01"><output></output></div></div>
+        <div class="row"><label>Relief depth</label><div class="rangeLine"><input data-key="reliefDepth" type="range" min="0" max="1.8" step="0.01"><output></output></div></div>
+      </div>
+
+      <div class="section stage">
+        <h3><span class="stageBadge">3</span>Arrangement — macro structure</h3>
+        <div class="desc">Arrange the forms as a larger surface. Vector-domain warps and fractal fields bend coordinates instead of merely blurring pixels, so the recipe can be re-rendered sharply.</div>
+        <div class="row"><label>Arrangement</label><select data-key="arrangement"><option value="flow">Flow</option><option value="turbulent">Turbulent</option><option value="rings">Rings</option><option value="spiral">Spiral</option><option value="dunes">Dunes</option><option value="linear">Linear</option></select></div>
+        <div class="row"><label>Pattern density</label><div class="rangeLine"><input data-key="patternScale" type="range" min="0.2" max="8" step="0.05"><output></output></div></div>
+        <div class="row"><label>Rotation</label><div class="rangeLine"><input data-key="rotation" type="range" min="-180" max="180" step="1"><output data-suffix="°"></output></div></div>
+        <div class="row"><label>Vector warp</label><div class="rangeLine"><input data-key="warpAmount" type="range" min="0" max="1.2" step="0.01"><output></output></div></div>
+        <div class="row"><label>Warp scale</label><div class="rangeLine"><input data-key="warpScale" type="range" min="0.25" max="12" step="0.05"><output></output></div></div>
+        <div class="row"><label>Twist</label><div class="rangeLine"><input data-key="twist" type="range" min="-8" max="8" step="0.05"><output></output></div></div>
+        <div class="row"><label>Fractal octaves</label><div class="rangeLine"><input data-key="octaves" type="range" min="1" max="7" step="1"><output></output></div></div>
+        <div class="row"><label>Fractal detail</label><div class="rangeLine"><input data-key="fractalMix" type="range" min="0" max="1" step="0.01"><output></output></div></div>
+        <div class="row"><label>Fractal roughness</label><div class="rangeLine"><input data-key="gain" type="range" min="0.2" max="0.82" step="0.01"><output></output></div></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="workspaceToolbar">
+        <button class="mini" id="zoomOut">−</button><span>View zoom <b id="zoomText">100%</b></span><button class="mini" id="zoomIn">+</button>
+        <button class="mini" id="fitView">Fit</button>
+        <button class="mini" id="centerBtn" title="Shift the crop domain so the detected geometry returns to the center">Center geometry</button>
+        <span class="spacer"></span>
+        <span>Tile</span>
+        <select class="miniSel" id="tileModeSelect" title="Choose how seamless tiling is produced"><option value="off">Off</option><option value="blend">Blend edges</option><option value="periodic">True math tile</option></select>
+        <button class="mini toggle" id="alphaBtn">Transparency</button>
+      </div>
+      <div class="viewportWrap" id="viewportWrap">
+        <canvas id="view" width="720" height="720"></canvas>
+        <div class="grabMarker" id="grabMarker" aria-hidden="true"></div>
+        <div class="hud" id="hud"><b>Procedural viewport</b><br>Drag to pan · wheel to zoom<br>Every zoom is re-sampled from math.</div>
+        <div class="progress" id="progress"><i></i></div>
+      </div>
+      <div class="statusbar"><span><i class="dot ready" id="statusDot"></i><span id="statusText" role="status" aria-live="polite">Preparing preview…</span></span><span id="renderInfo">720 × 720 preview</span><span class="spacer"></span><span id="sampleInfo">seed</span></div>
+    </main>
+
+    <aside class="sidebar right">
+      <div class="section">
+        <h3>Surface shaping</h3>
+        <div class="desc">Final mathematical grading. Blur is optional; scale and export resolution remain independent.</div>
+        <div class="row"><label>Contrast</label><div class="rangeLine"><input data-key="contrast" type="range" min="0.1" max="4" step="0.01"><output></output></div></div>
+        <div class="row"><label>Gamma</label><div class="rangeLine"><input data-key="gamma" type="range" min="0.2" max="3" step="0.01"><output></output></div></div>
+        <div class="row"><label>Blur</label><div class="rangeLine"><input data-key="blur" type="range" min="0" max="8" step="0.25"><output data-suffix=" px"></output></div></div>
+        <div class="row"><label>Alpha threshold</label><div class="rangeLine"><input data-key="alphaThreshold" type="range" min="0" max="1" step="0.01"><output></output></div></div>
+        <div class="row"><label>Alpha feather</label><div class="rangeLine"><input data-key="alphaFeather" type="range" min="0.001" max="0.45" step="0.001"><output></output></div></div>
+        <div class="row"><label>Invert height</label><input data-key="invert" type="checkbox"></div>
+      </div>
+
+      <div class="section">
+        <h3>Crop & output domain</h3>
+        <div class="desc">Cropping changes the sampled mathematical domain—not a bitmap crop—so the result is regenerated at the requested output size.</div>
+        <div class="row"><label>Crop X</label><div class="rangeLine"><input data-key="cropX" type="range" min="-2" max="2" step="0.01"><output></output></div></div>
+        <div class="row"><label>Crop Y</label><div class="rangeLine"><input data-key="cropY" type="range" min="-2" max="2" step="0.01"><output></output></div></div>
+        <div class="row"><label>Crop width</label><div class="rangeLine"><input data-key="cropW" type="range" min="0.1" max="4" step="0.01"><output></output></div></div>
+        <div class="row"><label>Crop height</label><div class="rangeLine"><input data-key="cropH" type="range" min="0.1" max="4" step="0.01"><output></output></div></div>
+        <div class="row"><label>Export width</label><input id="exportW" type="number" min="64" max="8192" step="64" value="2048"></div>
+        <div class="row"><label>Export height</label><input id="exportH" type="number" min="64" max="8192" step="64" value="2048"></div>
+        <div class="row"><label>Quick size</label><select id="quickSize"><option>512</option><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select></div>
+      </div>
+
+      <div class="section">
+        <h3>Inspiration presets</h3>
+        <div class="presetGrid" id="presetGrid"></div>
+        <div class="desc" style="margin-top:10px">Presets are recipes, not images. Change any control after loading one.</div>
+      </div>
+
+      <div class="section">
+        <h3>Export</h3>
+        <div class="exportGrid">
+          <button id="pngBtn">PNG + alpha</button>
+          <button id="normalBtn">Normal PNG</button>
+          <button id="pgmBtn">16-bit height</button>
+          <button id="recipeBtn">Recipe JSON</button>
+          <button id="loadRecipeBtn">Load recipe</button>
+          <button class="wide" id="copyRecipeBtn">Copy recipe to clipboard</button>
+          <input id="recipeFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div class="card"><strong>What survives export?</strong><p>PNG is immediate visual data. 16-bit PGM preserves much finer height precision for 3D/material tools. Recipe JSON preserves the actual generator, seed, crop and all math parameters so the texture can be reproduced at a different resolution later.</p></div>
+      </div>
+
+      <div class="section">
+        <h3>About this lab</h3>
+        <p class="help">A free procedural texture generator by FreQtik. Export a grayscale PNG or normal map for creative workflows, including Spectral Terrain. For clean grayscale height data, turn Transparency off. Audio is auditioned in the plugin, not in this lab. All rendering and recipe imports run locally in your browser; the optional AI workflow uses an external assistant you choose. Your current recipe is saved in browser storage.</p>
+        <p class="help site-note"><a href="https://freqtik.com/about.html">More FreQtik projects</a> · <a href="https://freqtik.com/connect.html">Support</a> · <a href="https://freqtik.com/privacy.html">Privacy</a> · <a href="https://freqtik.com/impressum.html">Imprint</a></p>
+        <h3>Controls</h3>
+        <div class="help"><b>Viewport:</b> mouse wheel zooms; drag pans; <span class="kbd">Fit</span> resets inspection only.<br><br><b>Texture scale:</b> use Pattern density, Micro scale and Form scale. Those alter the actual recipe.<br><br><b>Seamless:</b> performs coordinate-domain edge blending, so the requested crop becomes a repeating tile rather than simply forcing matching edge pixels.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+
+<dialog class="aiDialog" id="aiDialog" aria-labelledby="aiTitle">
+  <div class="dialogHead"><h2 id="aiTitle">AI-assisted recipes</h2><button id="aiClose" aria-label="Close AI recipe dialog">Close</button></div>
+  <p>Describe a surface, copy the instructions into an AI assistant of your choice, then paste its JSON recipe here. The AI selects existing mathematical controls; the lab generates the texture locally. No account, API key or AI connection is required by this lab.</p>
+  <label for="aiGoal">1 · Describe the texture (optional)</label>
+  <textarea id="aiGoal" maxlength="4000" placeholder="Fine parallel ridges, irregular gaps, softly warped, high contrast, seamless…"></textarea>
+  <div class="aiActions"><button class="aiTrigger" id="aiCopy">Copy AI instructions</button><button id="aiSavePrompt">Save instructions .txt</button></div>
+  <label for="aiResult">2 · Paste the returned JSON recipe</label>
+  <textarea id="aiResult" spellcheck="false" placeholder='{"app":"PixelMath Surface Lab","config":{…}}'></textarea>
+  <div class="aiActions"><button class="aiTrigger" id="aiApply">Use AI recipe</button><button id="aiChoose">Choose JSON file</button></div>
+  <div class="dropZone" id="aiDrop">Drop a JSON recipe here or directly onto the viewport.</div>
+  <div id="aiMsg" class="aiMsg" role="status" aria-live="polite"></div>
+  <p>All settings remain editable. Undo restores the previous recipe and export size. AI output is validated as data, never executed. The assistant may approximate the desired appearance; refine visually or ask it to revise the recipe.</p>
+</dialog>
+<noscript><p>PixelMath Surface Lab requires JavaScript and Web Workers to render procedural textures.</p></noscript>
+<script id="workerSource" type="text/plain">
+'use strict';
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const fract=v=>v-Math.floor(v);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+function hash(x,y,s){let n=(x*374761393+y*668265263+s*1442695041)|0;n=(n^(n>>>13))*1274126177;n^=n>>>16;return (n>>>0)/4294967295;}
+function vnoise(x,y,s){const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);const a=hash(x0,y0,s),b=hash(x0+1,y0,s),c=hash(x0,y0+1,s),d=hash(x0+1,y0+1,s);return lerp(lerp(a,b,sx),lerp(c,d,sx),sy)}
+function fbm(x,y,s,oct,gain){let a=.5,f=1,sum=0,norm=0;for(let i=0;i<oct;i++){sum+=vnoise(x*f,y*f,s+i*1013)*a;norm+=a;a*=gain;f*=2.03;}return sum/(norm||1)}
+function ridged(x,y,s,oct,gain){let a=.55,f=1,sum=0,norm=0;for(let i=0;i<oct;i++){const n=1-Math.abs(vnoise(x*f,y*f,s+i*911)*2-1);sum+=n*n*a;norm+=a;a*=gain;f*=2.07}return sum/(norm||1)}
+function buildMicro(c){const N=96;let a=new Float32Array(N*N),b=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)a[y*N+x]=hash(x,y,c.seed+17)<c.microDensity?1:0;const ang=c.microAngle*Math.PI/180,dx=Math.cos(ang),dy=Math.sin(ang);const all=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];let dirs=all;if(c.neighborMode==='cardinal')dirs=[[0,-1],[-1,0],[1,0],[0,1]];else if(c.neighborMode==='diagonal')dirs=[[-1,-1],[1,-1],[-1,1],[1,1]];else if(c.neighborMode==='seeded'){dirs=all.filter((d,i)=>hash(i,37,c.seed+77)>.42);if(dirs.length<2)dirs=[all[(c.seed>>>0)%8],all[((c.seed>>>3)+3)%8]]}else if(c.neighborMode==='branch'){dirs=all.filter(d=>{const len=Math.hypot(d[0],d[1]);return (d[0]/len)*dx+(d[1]/len)*dy>-.2})}
+for(let it=0;it<c.microSteps;it++){for(let y=0;y<N;y++)for(let x=0;x<N;x++){let sum=0,ws=0;for(const d of dirs){const nx=(x+d[0]+N)%N,ny=(y+d[1]+N)%N;const len=Math.hypot(d[0],d[1]);const dot=(d[0]/len)*dx+(d[1]/len)*dy;const w=Math.max(.05,1+c.microBias*dot);sum+=a[ny*N+nx]*w;ws+=w}let av=sum/(ws||1);const mut=(hash(x+it*7,y-it*11,c.seed+313)-.5)*c.microMutation*.55;let born=smooth(c.microThreshold-.09,c.microThreshold+.09,av+mut);const retain=a[y*N+x]*(0.94-c.microMutation*.06);b[y*N+x]=Math.max(retain,born)}[a,b]=[b,a]}
+for(let k=0;k<c.microSmooth;k++){for(let y=0;y<N;y++)for(let x=0;x<N;x++){let z=0;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++)z+=a[((y+oy+N)%N)*N+((x+ox+N)%N)];b[y*N+x]=z/9}[a,b]=[b,a]}
+return{N,data:a}}
+function sampleGrid(g,x,y){const N=g.N;let fx=((x%1)+1)%1*N,fy=((y%1)+1)%1*N;const x0=Math.floor(fx)%N,y0=Math.floor(fy)%N,x1=(x0+1)%N,y1=(y0+1)%N;fx-=Math.floor(fx);fy-=Math.floor(fy);return lerp(lerp(g.data[y0*N+x0],g.data[y0*N+x1],fx),lerp(g.data[y1*N+x0],g.data[y1*N+x1],fx),fy)}
+function vor(x,y,s,scale,stretch,jitter){x*=scale;y*=scale*stretch;const ix=Math.floor(x),iy=Math.floor(y);let d1=1e9,d2=1e9,rv=0;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const gx=ix+ox,gy=iy+oy;const jx=(hash(gx,gy,s)-.5)*jitter+.5,jy=(hash(gx,gy,s+1)-.5)*jitter+.5;const dx=gx+jx-x,dy=gy+jy-y,d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d;rv=hash(gx,gy,s+2)}else if(d<d2)d2=d}return[Math.sqrt(d1),Math.sqrt(d2),rv]}
+function arrange(x,y,c){const r=c.rotation*Math.PI/180,cr=Math.cos(r),sr=Math.sin(r);[x,y]=[x*cr-y*sr,x*sr+y*cr];const wx=(fbm(x*c.warpScale,y*c.warpScale,c.seed+400,c.octaves,c.gain)-.5)*2;const wy=(fbm((x+19.3)*c.warpScale,(y-7.1)*c.warpScale,c.seed+700,c.octaves,c.gain)-.5)*2;x+=wx*c.warpAmount;y+=wy*c.warpAmount;
+const rr=Math.hypot(x,y),aa=Math.atan2(y,x);if(c.arrangement==='rings'){x=rr*2.4;y=aa/Math.PI+wx*.25}else if(c.arrangement==='spiral'){const a2=aa+c.twist*rr;x=rr*Math.cos(a2);y=rr*Math.sin(a2)}else if(c.arrangement==='dunes'){y+=Math.sin(x*2.2+wx*2)*(.22+.16*c.twist);x+=wy*.12}else if(c.arrangement==='turbulent'){x+=Math.sin(y*2+wy*3)*c.twist*.08;y+=Math.cos(x*2+wx*3)*c.twist*.08}else if(c.arrangement==='flow'){y+=Math.sin(x*1.3+wx*3)*c.twist*.06;x+=wy*c.twist*.04}else if(c.arrangement==='linear'){x+=c.twist*y*.03}
+return[x,y]}
+function periodicCoords(lu,lv,c){const tau=Math.PI*2;const phaseU=fract(c.cropX),phaseV=fract(c.cropY);const uu=lu+phaseU,vv=lv+phaseV;const su=Math.sin(tau*uu),cu=Math.cos(tau*uu),sv=Math.sin(tau*vv),cv=Math.cos(tau*vv);const zoomX=1/Math.max(.08,c.cropW),zoomY=1/Math.max(.08,c.cropH);let x=(su+cv*.72)*c.patternScale*zoomX*.78;let y=(cu+sv*.72)*c.patternScale*zoomY*.78;const rot=c.rotation*Math.PI/180,cr=Math.cos(rot),sr=Math.sin(rot);[x,y]=[x*cr-y*sr,x*sr+y*cr];const wx=(fbm((su+cv+2.17)*c.warpScale*zoomX,(cu-sv+1.61)*c.warpScale*zoomY,c.seed+400,c.octaves,c.gain)-.5)*2;const wy=(fbm((cu+sv+4.31)*c.warpScale*zoomX,(su-cv+3.73)*c.warpScale*zoomY,c.seed+700,c.octaves,c.gain)-.5)*2;x+=wx*c.warpAmount;y+=wy*c.warpAmount;const rr=Math.hypot(x,y),aa=Math.atan2(y,x);if(c.arrangement==='rings'){x=rr*2.3;y=Math.sin(aa)+wx*.2}else if(c.arrangement==='spiral'){const a2=aa+c.twist*rr;x=rr*Math.cos(a2);y=rr*Math.sin(a2)}else if(c.arrangement==='dunes'){y+=Math.sin(x*2.2+wx*2)*(.22+.16*c.twist);x+=wy*.12}else if(c.arrangement==='turbulent'){x+=Math.sin(y*2+wy*3)*c.twist*.08;y+=Math.cos(x*2+wx*3)*c.twist*.08}else if(c.arrangement==='flow'){y+=Math.sin(x*1.3+wx*3)*c.twist*.06;x+=wy*c.twist*.04}else if(c.arrangement==='linear'){x+=c.twist*y*.03}return[x,y]}
+function shapeValue(x,y,c){const scale=c.shapeScale,st=c.shapeStretch,edge=c.shapeEdge,j=c.shapeJitter;let q,cell,ed,n;
+switch(c.shapeType){
+case'none':return 1;
+case'bark':q=vor(x,y,c.seed+1000,scale,Math.max(.08,1/st),j);ed=q[1]-q[0];cell=1-smooth(edge*.12,edge*.8,ed);n=ridged(x*1.7,y*.7,c.seed+1100,4,.52);return clamp((1-cell)*.52+n*.62);
+case'cells':q=vor(x,y,c.seed+1200,scale,st,j);ed=q[1]-q[0];return clamp(smooth(edge*.08,edge*.9,ed)*(.72+.28*q[2]));
+case'cracks':q=vor(x,y,c.seed+1300,scale,st,j);ed=q[1]-q[0];return 1-smooth(edge*.04,edge*.55,ed);
+case'pores':q=vor(x,y,c.seed+1400,scale,st,j);cell=q[0];return 1-smooth(edge*.1,edge*1.5,cell);
+case'fibers':{const w=fbm(x*scale*.12,y*scale*.12,c.seed+1500,4,.55)-.5;const z=Math.sin((x+w*j*2)*scale*3.14159);return smooth(-edge,edge,z)}
+case'scales':{let yy=y*scale*Math.max(.2,st),row=Math.floor(yy),xx=x*scale+(row&1)*.5;let lx=((xx%1)+1)%1-.5,ly=((yy%1)+1)%1-.15;const d=Math.sqrt(lx*lx+(ly*.85)*(ly*.85));const shell=1-smooth(.34+edge*.1,.52+edge*.15,d);const lip=smooth(.06,.2,ly+.15);return clamp(shell*.78+shell*lip*.32)}
+case'clouds':return smooth(.3+edge*.2,.72-edge*.15,fbm(x*scale*.18,y*scale*.18,c.seed+1600,c.octaves,c.gain));
+default:return 1}}
+function composeField(x,y,c,g){const micro=sampleGrid(g,x*c.microScale*.08,y*c.microScale*.08);const shape=shapeValue(x,y,c);let v0;if(c.shapeType==='none')v0=micro;else{const d=c.textureDepth;switch(c.blendMode){case'relief':v0=shape+(micro-.5)*d*.82;break;case'carve':v0=shape-(1-micro)*d*.72;break;case'inlay':v0=lerp(shape,micro,clamp(d*shape));break;case'maximum':v0=Math.max(shape,micro*d);break;case'minimum':v0=Math.min(shape,lerp(1,micro,d));break;default:v0=shape*lerp(1,.18+.82*micro,d)}v0=clamp(v0*c.reliefDepth + v0*(1-Math.min(1,c.reliefDepth))*.55)}
+const f=fbm(x*1.8,y*1.8,c.seed+1900,c.octaves,c.gain);const r=ridged(x*.9,y*.9,c.seed+2100,Math.min(6,c.octaves+1),c.gain);v0=lerp(v0,clamp(v0*.72+f*.22+r*.22),c.fractalMix);return clamp(v0)}
+function baseFieldFromUV(lu,lv,c,g){const x=c.cropX+lu*c.cropW,y=c.cropY+lv*c.cropH;const ar=arrange((x-.5)*c.patternScale,(y-.5)*c.patternScale,c);return composeField(ar[0],ar[1],c,g)}
+function periodicField(lu,lv,c,g){const ar=periodicCoords(lu,lv,c);return composeField(ar[0],ar[1],c,g)}
+function tileField(lu,lv,c,g){if(c.tileMode==='periodic')return periodicField(lu,lv,c,g);if(c.tileMode!=='blend')return baseFieldFromUV(lu,lv,c,g);const x=c.cropX+lu*c.cropW,y=c.cropY+lv*c.cropH;const sx=lu*lu*(3-2*lu),sy=lv*lv*(3-2*lv);const a=baseFieldFromUV(lu,lv,c,g),b=composeField(...arrange((x-c.cropW-.5)*c.patternScale,(y-.5)*c.patternScale,c),c,g),d=composeField(...arrange((x-.5)*c.patternScale,(y-c.cropH-.5)*c.patternScale,c),c,g),e=composeField(...arrange((x-c.cropW-.5)*c.patternScale,(y-c.cropH-.5)*c.patternScale,c),c,g);return lerp(lerp(a,b,sx),lerp(d,e,sx),sy)}
+function post(v,c){v=clamp((v-.5)*c.contrast+.5);v=Math.pow(clamp(v),1/Math.max(.001,c.gamma));if(c.invert)v=1-v;return clamp(v)}
+function computeValues(c,w,h,view){const g=buildMicro(c);let values=new Float32Array(w*h);for(let y=0;y<h;y++){for(let x=0;x<w;x++){let lu=(x+.5)/w,lv=(y+.5)/h;if(view){lu=(lu-.5)/view.zoom+.5+view.panX;lv=(lv-.5)/view.zoom+.5+view.panY}values[y*w+x]=post(tileField(lu,lv,c,g),c)}}
+if(c.blur>0){const rad=Math.min(18,Math.round(c.blur*(w/720)));if(rad>0){let tmp=new Float32Array(values.length);for(let y=0;y<h;y++){let sum=0;for(let x=-rad;x<=rad;x++)sum+=values[y*w+clamp(x,0,w-1)];for(let x=0;x<w;x++){tmp[y*w+x]=sum/(rad*2+1);sum+=values[y*w+clamp(x+rad+1,0,w-1)]-values[y*w+clamp(x-rad,0,w-1)]}}for(let x=0;x<w;x++){let sum=0;for(let y=-rad;y<=rad;y++)sum+=tmp[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){values[y*w+x]=sum/(rad*2+1);sum+=tmp[clamp(y+rad+1,0,h-1)*w+x]-tmp[clamp(y-rad,0,h-1)*w+x]}}}}
+return values}
+function analyze(c,w,h){const values=computeValues(c,w,h,null);let total=0,cx=0,cy=0,minX=w,minY=h,maxX=0,maxY=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let wgt=c.alpha?smooth(c.alphaThreshold-c.alphaFeather,c.alphaThreshold+c.alphaFeather,values[i]):values[i];wgt=Math.max(0,wgt-.02);if(wgt>.08){if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y}total+=wgt;cx+=(x+.5)*wgt;cy+=(y+.5)*wgt}if(total<1e-6){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const wgt=Math.max(0,values[y*w+x]-.02);total+=wgt;cx+=(x+.5)*wgt;cy+=(y+.5)*wgt}}if(total<1e-6)return{centroidX:.5,centroidY:.5,mass:0,minX:0,minY:0,maxX:1,maxY:1};return{centroidX:cx/total/w,centroidY:cy/total/h,mass:total/(w*h),minX:minX/w,minY:minY/h,maxX:maxX/w,maxY:maxY/h}}
+function render(c,w,h,view,kind){const values=computeValues(c,w,h,view);if(kind==='raw16'){const out=new Uint16Array(w*h);for(let i=0;i<out.length;i++)out[i]=Math.round(clamp(values[i])*65535);return out}
+const out=new Uint8ClampedArray(w*h*4);if(kind==='normal'){const strength=3.2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=values[y*w+Math.max(0,x-1)],r=values[y*w+Math.min(w-1,x+1)],u=values[Math.max(0,y-1)*w+x],d=values[Math.min(h-1,y+1)*w+x];let nx=(l-r)*strength,ny=(u-d)*strength,nz=1;const len=Math.hypot(nx,ny,nz)||1;nx/=len;ny/=len;nz/=len;const i=(y*w+x)*4;out[i]=Math.round((nx*.5+.5)*255);out[i+1]=Math.round((ny*.5+.5)*255);out[i+2]=Math.round((nz*.5+.5)*255);out[i+3]=255}return out}
+for(let i=0,p=0;i<values.length;i++,p+=4){const v=Math.round(values[i]*255);let a=255;if(c.alpha){const aa=smooth(c.alphaThreshold-c.alphaFeather,c.alphaThreshold+c.alphaFeather,values[i]);a=Math.round(aa*255)}out[p]=v;out[p+1]=v;out[p+2]=v;out[p+3]=a}return out}
+onmessage=e=>{const m=e.data;try{if(m.kind==='analyze'){const info=analyze(m.config,m.width||192,m.height||192);postMessage({id:m.id,kind:'analyze',...info});return}const out=render(m.config,m.width,m.height,m.view||null,m.kind||'rgba');postMessage({id:m.id,width:m.width,height:m.height,kind:m.kind||'rgba',buffer:out.buffer},[out.buffer])}catch(err){postMessage({id:m.id,error:String(err&&err.stack||err)})}};
+</script>
+
+
+
+<script>
+const defaults={seed:931337,neighborMode:'seeded',microDensity:.12,microSteps:7,microThreshold:.43,microAngle:78,microBias:.55,microMutation:.33,microSmooth:2,microScale:5.2,shapeType:'bark',shapeScale:10.8,shapeStretch:2.5,shapeEdge:.26,shapeJitter:.72,blendMode:'multiply',textureDepth:.78,reliefDepth:1.12,arrangement:'flow',patternScale:2.1,rotation:-7,warpAmount:.28,warpScale:2.4,twist:1.4,octaves:5,fractalMix:.34,gain:.52,contrast:1.22,gamma:1,blur:.5,alphaThreshold:.22,alphaFeather:.12,invert:false,cropX:0,cropY:0,cropW:1,cropH:1,tileMode:'off',alpha:true};
+let state={...defaults},view={zoom:1,panX:0,panY:0};
+let undo=[],redo=[],renderTimer=0,reqId=0,lastPreview=null,pending=new Map(),drag=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const canvas=$('#view'),ctx=canvas.getContext('2d',{alpha:true}),grabMarker=$('#grabMarker');
+const workerCode=$('#workerSource').textContent;
+// One outstanding preview and one explicit operation at most. Separate workers prevent export queues from blocking previews.
+let previewRevision=0,previewRunning=false,previewDue=false,taskBusy=false;
+const channels={preview:{worker:null,pending:null},task:{worker:null,pending:null}};
+function channelWorker(channel){if(channel.worker)return channel.worker;const url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));let w;try{w=new Worker(url)}finally{URL.revokeObjectURL(url)}channel.worker=w;
+ w.onmessage=e=>{const p=channel.pending;if(!p||e.data.id!==p.id)return;channel.pending=null;if(e.data.error)p.reject(new Error(e.data.error));else p.resolve(e.data)};
+ const fail=e=>{if(channel.worker!==w)return;const p=channel.pending;channel.pending=null;channel.worker=null;w.terminate();if(p)p.reject(new Error(e.message||'Worker failed; try again.'))};w.onerror=fail;w.onmessageerror=fail;return w}
+
+const progress=$('#progress'),statusText=$('#statusText'),statusDot=$('#statusDot');
+const presets={
+'Oak Bark':{shapeType:'bark',blendMode:'relief',microDensity:.11,microSteps:9,microThreshold:.4,microAngle:86,microBias:.85,microMutation:.28,microSmooth:2,microScale:6.1,shapeScale:9.2,shapeStretch:3.1,shapeEdge:.24,shapeJitter:.95,textureDepth:.86,reliefDepth:1.25,arrangement:'flow',patternScale:2.4,rotation:2,warpAmount:.21,warpScale:2.2,twist:1.1,octaves:5,fractalMix:.28,gain:.52,contrast:1.34,gamma:.92,blur:.25,alphaThreshold:.18,alphaFeather:.12},
+'Smoke':{shapeType:'clouds',blendMode:'multiply',microDensity:.18,microSteps:5,microThreshold:.38,microBias:.15,microMutation:.62,microSmooth:4,microScale:2.3,shapeScale:5.4,shapeStretch:1,shapeEdge:.3,shapeJitter:.7,textureDepth:.36,reliefDepth:.72,arrangement:'turbulent',patternScale:1.3,rotation:0,warpAmount:.62,warpScale:1.3,twist:2.2,octaves:6,fractalMix:.74,gain:.58,contrast:.82,gamma:1.18,blur:2.2,alphaThreshold:.42,alphaFeather:.26},
+'Dust':{shapeType:'pores',blendMode:'maximum',microDensity:.06,microSteps:3,microThreshold:.49,microBias:.05,microMutation:.8,microSmooth:1,microScale:9.5,shapeScale:22,shapeStretch:1,shapeEdge:.18,shapeJitter:1.1,textureDepth:.92,reliefDepth:.9,arrangement:'turbulent',patternScale:2.8,rotation:0,warpAmount:.12,warpScale:5,twist:.6,octaves:4,fractalMix:.44,gain:.46,contrast:1.5,gamma:.8,blur:.2,alphaThreshold:.34,alphaFeather:.11},
+'Dry Mud':{shapeType:'cracks',blendMode:'carve',microDensity:.16,microSteps:8,microThreshold:.46,microBias:.2,microMutation:.38,microSmooth:2,microScale:4.5,shapeScale:8.5,shapeStretch:1.15,shapeEdge:.22,shapeJitter:.88,textureDepth:.68,reliefDepth:1.15,arrangement:'turbulent',patternScale:2.1,rotation:0,warpAmount:.14,warpScale:2.3,twist:.7,octaves:5,fractalMix:.25,gain:.5,contrast:1.55,gamma:.9,blur:.2,alphaThreshold:.28,alphaFeather:.08},
+'Fish Scale':{shapeType:'scales',blendMode:'relief',microDensity:.14,microSteps:6,microThreshold:.42,microBias:.25,microMutation:.3,microSmooth:2,microScale:5.8,shapeScale:8.8,shapeStretch:1,shapeEdge:.19,shapeJitter:.25,textureDepth:.72,reliefDepth:1.15,arrangement:'flow',patternScale:1.9,rotation:0,warpAmount:.08,warpScale:2.4,twist:.3,octaves:4,fractalMix:.15,gain:.48,contrast:1.25,gamma:1,blur:.15,alphaThreshold:.18,alphaFeather:.08},
+'Fibrous':{shapeType:'fibers',blendMode:'inlay',microDensity:.09,microSteps:9,microThreshold:.39,microAngle:0,microBias:1.15,microMutation:.22,microSmooth:2,microScale:8.4,shapeScale:7.5,shapeStretch:2.2,shapeEdge:.16,shapeJitter:.92,textureDepth:.9,reliefDepth:1.1,arrangement:'linear',patternScale:1.7,rotation:24,warpAmount:.16,warpScale:1.9,twist:1.2,octaves:5,fractalMix:.3,gain:.5,contrast:1.18,gamma:1.02,blur:.12,alphaThreshold:.2,alphaFeather:.06},
+'Cell Stone':{shapeType:'cells',blendMode:'minimum',microDensity:.12,microSteps:5,microThreshold:.47,microBias:.18,microMutation:.32,microSmooth:1,microScale:6.6,shapeScale:11.5,shapeStretch:1.2,shapeEdge:.24,shapeJitter:.66,textureDepth:.74,reliefDepth:.96,arrangement:'rings',patternScale:2.4,rotation:0,warpAmount:.14,warpScale:1.7,twist:.8,octaves:5,fractalMix:.42,gain:.54,contrast:1.38,gamma:.96,blur:.12,alphaThreshold:.22,alphaFeather:.1},
+'Fractal Veil':{shapeType:'clouds',blendMode:'multiply',microDensity:.11,microSteps:4,microThreshold:.41,microBias:.12,microMutation:.58,microSmooth:3,microScale:3.5,shapeScale:4.3,shapeStretch:1,shapeEdge:.37,shapeJitter:.4,textureDepth:.28,reliefDepth:.84,arrangement:'spiral',patternScale:1.5,rotation:0,warpAmount:.48,warpScale:1.25,twist:2.9,octaves:6,fractalMix:.86,gain:.57,contrast:.92,gamma:1.18,blur:1.6,alphaThreshold:.38,alphaFeather:.24}
+};
+const categories={neighborMode:['seeded','all','cardinal','diagonal','branch'],shapeType:['bark','cells','cracks','pores','fibers','scales','clouds','none'],blendMode:['multiply','relief','carve','inlay','maximum','minimum'],arrangement:['flow','turbulent','rings','spiral','dunes','linear'],tileMode:['off','blend','periodic']};
+const randomSeed=()=>Math.floor(Math.random()*2147483000)+1;
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function clampInt(v,a,b){return Math.max(a,Math.min(b,Math.round(Number(v)||a)))}
+function snapshot(){return JSON.stringify({config:state,export:{width:$('#exportW').value,height:$('#exportH').value}})}
+function restoreSnapshot(raw){const old=JSON.parse(raw);state=old.config;$('#exportW').value=old.export.width;$('#exportH').value=old.export.height;syncUI();scheduleRender()}
+function pushHistory(){undo.push(snapshot());if(undo.length>120)undo.shift();redo.length=0}
+function setState(partial,{history=true}={}){if(history)pushHistory();state={...state,...partial};syncUI();scheduleRender()}
+function syncUI(){$$('[data-key]').forEach(el=>{const k=el.dataset.key,v=state[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v;if(el.type==='range'){const out=el.parentElement.querySelector('output');if(out)out.textContent=(Number(v)%1===0?Number(v).toFixed(0):Number(v).toFixed(2)).replace(/\.00$/,'')+(out.dataset.suffix||'')}});$('#seedInput').value=state.seed;$('#tileModeSelect').value=state.tileMode||'off';$('#alphaBtn').classList.toggle('active',state.alpha);$('#zoomText').textContent=Math.round(view.zoom*100)+'%';const tileLabel=state.tileMode==='periodic'?'true math tile':state.tileMode==='blend'?'blend tile':'tile off';$('#sampleInfo').textContent='seed '+state.seed+' · '+tileLabel}
+function scheduleRender(){clearTimeout(renderTimer);previewRevision++;previewDue=false;try{localStorage.setItem('pixelmath.surfaceLab.v1',JSON.stringify(state))}catch{}if(!taskBusy)setBusy(lastPreview?'Updating preview…':'Rendering preview…');renderTimer=setTimeout(()=>{renderTimer=0;previewDue=true;renderPreview()},70)}
+function viewportSize(){const wrap=$('#viewportWrap').getBoundingClientRect();const ratio=state.cropW/state.cropH;const maxW=Math.max(1,Math.min(760,Math.floor(wrap.width-34))),maxH=Math.max(1,Math.min(760,Math.floor(wrap.height-34)));const w=Math.max(1,Math.min(maxW,Math.floor(maxH*ratio))),h=Math.max(1,Math.min(maxH,Math.round(w/ratio)));return[w,h]}
+function setBusy(t){progress.classList.add('on');statusDot.classList.remove('ready');statusText.textContent=t}
+function setReady(t='Ready'){progress.classList.remove('on');statusDot.classList.add('ready');statusText.textContent=t}
+function renderRequest(kind,w,h,viewArg,channelName='task',config=state){return new Promise((resolve,reject)=>{const channel=channels[channelName];if(channel.pending){reject(new Error('A render is already running.'));return}const id=++reqId;try{const worker=channelWorker(channel);channel.pending={id,resolve,reject};worker.postMessage({id,kind,width:w,height:h,config:{...config},view:viewArg?{...viewArg}:null})}catch(err){channel.pending=null;reject(err)}})}
+async function renderPreview(){if(previewRunning||!previewDue)return;previewDue=false;previewRunning=true;const revision=previewRevision,[w,h]=viewportSize();if(!taskBusy)setBusy(lastPreview?'Updating preview…':'Rendering preview…');try{const m=await renderRequest('rgba',w,h,view,'preview');if(revision===previewRevision){const img=new ImageData(new Uint8ClampedArray(m.buffer),w,h);/* Keep the old image until the new full frame is ready. Both resize and paint occur in this same synchronous commit. */if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;ctx.putImageData(img,0,0);lastPreview=img;$('#renderInfo').textContent=`${w} × ${h} procedural preview`;if(!taskBusy)setReady()}}catch(err){if(revision===previewRevision&&!taskBusy)setReady('Preview failed — previous image kept');console.error(err)}finally{previewRunning=false;if(previewDue)renderPreview()}}
+function beginTask(t){if(taskBusy)return false;taskBusy=true;for(const id of ['pngBtn','normalBtn','pgmBtn','centerBtn'])$('#'+id).disabled=true;setBusy(t);return true}
+function endTask(t){taskBusy=false;for(const id of ['pngBtn','normalBtn','pgmBtn','centerBtn'])$('#'+id).disabled=false;if(previewRunning||previewDue||renderTimer)setBusy('Updating preview…');else setReady(t)}
+function bindControls(){$$('[data-key]').forEach(el=>{const k=el.dataset.key;const range=el.type==='range';let active=false,recorded=false;if(range){el.addEventListener('pointerdown',()=>{active=true;recorded=false});const finish=()=>{active=false;recorded=false};el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);el.addEventListener('lostpointercapture',finish);window.addEventListener('pointerup',finish)}el.addEventListener(range?'input':'change',()=>{if(!range||!active||!recorded){pushHistory();recorded=true}state[k]=el.type==='checkbox'?el.checked:(el.tagName==='SELECT'?el.value:Number(el.value));syncUI();scheduleRender()})})}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
+function recipe(){return{app:'PixelMath Surface Lab',version:'1.2.0',created:new Date().toISOString(),config:{...state},export:{width:clampInt($('#exportW').value,64,8192),height:clampInt($('#exportH').value,64,8192)}}}
+function exportSize(){const w=clampInt($('#exportW').value,64,8192),h=clampInt($('#exportH').value,64,8192);if(w*h>16777216&&!confirm(`Large export (${w} × ${h}). This can use substantial memory and take a long time. Continue?`))return null;return[w,h]}
+async function exportImage(kind){if(taskBusy)return;const size=exportSize();if(!size)return;const[w,h]=size,seed=state.seed;if(!beginTask(`Rendering ${w} × ${h} export…`))return;let result='Exported';try{const m=await renderRequest(kind,w,h,null);if(kind==='raw16'){const src=new Uint16Array(m.buffer),head=new TextEncoder().encode(`P5\n${w} ${h}\n65535\n`),bytes=new Uint8Array(head.length+src.length*2);bytes.set(head);let o=head.length;for(let i=0;i<src.length;i++){bytes[o++]=src[i]>>8;bytes[o++]=src[i]&255}downloadBlob(new Blob([bytes],{type:'image/x-portable-graymap'}),`pixelmath_height16_${seed}.pgm`)}else{const c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d');cx.putImageData(new ImageData(new Uint8ClampedArray(m.buffer),w,h),0,0);const b=await new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed.')),'image/png'));downloadBlob(b,`pixelmath_${kind==='normal'?'normal':'surface'}_${seed}.png`);c.width=c.height=1}}catch(e){result='Export error';alert(e.message)}finally{endTask(result)}}
+$('#pngBtn').onclick=()=>exportImage('rgba');$('#normalBtn').onclick=()=>exportImage('normal');$('#pgmBtn').onclick=()=>exportImage('raw16');
+$('#recipeBtn').onclick=()=>downloadBlob(new Blob([JSON.stringify(recipe(),null,2)],{type:'application/json'}),`pixelmath_recipe_${state.seed}.json`);
+$('#copyRecipeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(recipe(),null,2));setReady('Recipe copied')}catch{alert('Clipboard access was blocked. Use Recipe JSON instead.')}};
+$('#loadRecipeBtn').onclick=()=>$('#recipeFile').click();
+const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
+const fields={};for(const el of $$('[data-key]')){const k=el.dataset.key;const label=el.closest('.row')?.querySelector('label')?.textContent||k;fields[k]=el.type==='range'?{type:'number',min:+el.min,max:+el.max,step:+el.step,label}:el.type==='checkbox'?{type:'boolean',label}:{type:'enum',values:[...el.options].map(o=>o.value),label}}
+Object.assign(fields,{seed:{type:'integer',min:1,max:2147483646,label:'Deterministic seed'},tileMode:{type:'enum',values:categories.tileMode,label:'Tiling'},alpha:{type:'boolean',label:'Transparency'}});
+const MAX_RECIPE=65536;
+function validateRecipe(data){if(!isRecord(data))throw new Error('Expected a JSON object.');const wrapped=Object.hasOwn(data,'config');if(wrapped&&data.app!==undefined&&data.app!=='PixelMath Surface Lab')throw new Error('Wrong recipe application.');const cfg=wrapped?data.config:data;if(!isRecord(cfg))throw new Error('Configuration must be an object.');if(!Object.keys(cfg).some(k=>Object.hasOwn(fields,k)||k==='seamless'))throw new Error('No recognized texture settings.');const clean={...defaults};for(const [k,v] of Object.entries(cfg)){if(k==='seamless'){if(typeof v!=='boolean')throw new Error('seamless must be boolean.');if(!Object.hasOwn(cfg,'tileMode'))clean.tileMode=v?'blend':'off';continue}if(!Object.hasOwn(fields,k))throw new Error('Unknown setting: '+k);const f=fields[k];if(f.type==='boolean'){if(typeof v!=='boolean')throw new Error(k+' must be true or false.')}else if(f.type==='enum'){if(!f.values.includes(v))throw new Error(k+' must be one of: '+f.values.join(', '))}else if(typeof v!=='number'||!Number.isFinite(v)||v<f.min||v>f.max||(f.type==='integer'&&!Number.isInteger(v)))throw new Error(k+' must be '+(f.type==='integer'?'an integer':'a number')+' from '+f.min+' to '+f.max+'.');clean[k]=v}
+ const size={width:clampInt($('#exportW').value,64,8192),height:clampInt($('#exportH').value,64,8192)};if(wrapped&&data.export!==undefined){if(!isRecord(data.export))throw new Error('export must be an object.');for(const k of Object.keys(data.export)){if(!['width','height'].includes(k))throw new Error('Unknown export setting: '+k);const v=data.export[k];if(!Number.isInteger(v)||v<64||v>8192)throw new Error('Export '+k+' must be an integer from 64 to 8192.');size[k]=v}}return{config:clean,export:size}}
+function parseRecipe(text){if(typeof text!=='string'||text.length>MAX_RECIPE)throw new Error('Recipe exceeds 64 KiB text limit.');let raw=text.trim().replace(/^\uFEFF/,'');const fence=raw.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);if(fence)raw=fence[1];return validateRecipe(JSON.parse(raw))}
+function applyRecipe(text){const next=parseRecipe(text);pushHistory();state=next.config;$('#exportW').value=next.export.width;$('#exportH').value=next.export.height;syncUI();scheduleRender()}
+function aiMessage(text,error=false){$('#aiMsg').textContent=text;$('#aiMsg').classList.toggle('error',error)}
+function aiPrompt(){return ['You are choosing procedural texture parameters for PixelMath Surface Lab 1.2.0, not generating an image or code. Return only one valid JSON object, no commentary. Use the complete config below as a starting point and return all its keys. Use exact field names, enum tokens, booleans and numeric ranges. Do not invent fields or algorithms. Prefer alpha=false for clean grayscale height maps, unless transparency is requested. True math tile uses tileMode=periodic; blend uses edge-domain blending. A larger patternScale or shapeScale generally gives finer repetition. Shape family sets the dominant geometry; arrangement and warp change its coordinate structure; contrast/gamma shape grayscale dynamics. Avoid extreme settings that flatten the output. For Spectral Terrain, think about frequency/time-varying structures, but do not claim a specific audible result. Preserve export size unless explicitly requested; 512–2048 is a practical starting range. The user can refine the result visually. Return the same JSON envelope as the example, optionally as a .json file.', 'Valid controls (min/max are inclusive; use integer values for counts and seed):',JSON.stringify(fields,null,2),'Current recipe / output template:',JSON.stringify(recipe(),null,2),'Desired texture:', $('#aiGoal').value.trim()||'[Describe the desired texture here before sending.]'].join('\n\n')}
+$('#aiOpen').onclick=()=>{$('#aiDialog').showModal();aiMessage('')};$('#aiClose').onclick=()=>$('#aiDialog').close();
+$('#aiCopy').onclick=async()=>{const text=aiPrompt();try{await navigator.clipboard.writeText(text);aiMessage('Instructions copied. Paste into your AI assistant.')}catch{downloadBlob(new Blob([text],{type:'text/plain'}),'pixelmath_ai_instructions.txt');aiMessage('Clipboard unavailable — instructions saved as a text file.')}};
+$('#aiSavePrompt').onclick=()=>downloadBlob(new Blob([aiPrompt()],{type:'text/plain'}),'pixelmath_ai_instructions.txt');
+$('#aiApply').onclick=()=>{try{applyRecipe($('#aiResult').value);aiMessage('Recipe applied.');$('#aiDialog').close()}catch(err){aiMessage('Recipe not applied: '+err.message,true)}};
+$('#aiChoose').onclick=()=>$('#recipeFile').click();
+async function importFile(file){try{if(!file||file.size>MAX_RECIPE)throw new Error('Choose a JSON file no larger than 64 KiB.');const text=await file.text();applyRecipe(text);if($('#aiDialog').open){$('#aiResult').value=text;aiMessage('Recipe applied.');$('#aiDialog').close()}}catch(err){if(!$('#aiDialog').open)$('#aiDialog').showModal();aiMessage('Recipe not applied: '+err.message,true)}}
+$('#recipeFile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(f)await importFile(f)};
+for(const target of [$('#aiDrop'),$('#viewportWrap')]){target.addEventListener('dragover',e=>{e.preventDefault();target.classList.add('over')});target.addEventListener('dragleave',()=>target.classList.remove('over'));target.addEventListener('drop',e=>{e.preventDefault();target.classList.remove('over');if(e.dataTransfer.files.length===1)importFile(e.dataTransfer.files[0]);else{if(!$('#aiDialog').open)$('#aiDialog').showModal();aiMessage('Drop exactly one JSON recipe file.',true)}})}
+window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});window.addEventListener('drop',e=>{if(e.dataTransfer?.files.length)e.preventDefault()});
+$('#quickSize').onchange=e=>{$('#exportW').value=e.target.value;$('#exportH').value=e.target.value};
+$('#tileModeSelect').onchange=e=>setState({tileMode:e.target.value});
+$('#alphaBtn').onclick=()=>setState({alpha:!state.alpha});
+$('#randomizeBtn').onclick=()=>setState({seed:randomSeed()});$('#seedInput').onchange=e=>setState({seed:clampInt(e.target.value,1,2147483646)});
+function mutateCurrent(scale=.12){pushHistory();const keys=['microDensity','microThreshold','microAngle','microBias','microMutation','microScale','shapeScale','shapeStretch','shapeEdge','shapeJitter','textureDepth','reliefDepth','patternScale','rotation','warpAmount','warpScale','twist','fractalMix','contrast','gamma','blur','alphaThreshold','alphaFeather'];for(const k of keys){const el=document.querySelector(`[data-key="${k}"]`);if(!el||Math.random()>.72)continue;const min=+el.min,max=+el.max,span=max-min;state[k]=Math.max(min,Math.min(max,state[k]+(Math.random()-.5)*span*scale))}if(Math.random()>.55)state.neighborMode=pick(categories.neighborMode);if(Math.random()>.65)state.shapeType=pick(categories.shapeType);if(Math.random()>.67)state.blendMode=pick(categories.blendMode);if(Math.random()>.67)state.arrangement=pick(categories.arrangement);state.seed=(state.seed+Math.floor(Math.random()*50000)+1)%2147483646||1;syncUI();scheduleRender()}
+$('#mutateBtn').onclick=()=>mutateCurrent(.12);
+function randomSurface(){pushHistory();const base=presets[pick(Object.keys(presets))];state={...defaults,...base,seed:randomSeed(),neighborMode:pick(categories.neighborMode),shapeType:Math.random()>.18?base.shapeType:pick(categories.shapeType),blendMode:Math.random()>.28?base.blendMode:pick(categories.blendMode),arrangement:Math.random()>.24?base.arrangement:pick(categories.arrangement),tileMode:pick(['off','off','blend','periodic'])};const ranges=['microDensity','microSteps','microThreshold','microAngle','microBias','microMutation','microSmooth','microScale','shapeScale','shapeStretch','shapeEdge','shapeJitter','textureDepth','reliefDepth','patternScale','rotation','warpAmount','warpScale','twist','octaves','fractalMix','gain','contrast','gamma','blur','alphaThreshold','alphaFeather','cropW','cropH'];for(const k of ranges){const el=document.querySelector(`[data-key="${k}"]`);if(!el)continue;const min=+el.min,max=+el.max,span=max-min;const amt=(k==='cropW'||k==='cropH')?.08:.22;state[k]=Math.max(min,Math.min(max,state[k]+(Math.random()-.5)*span*amt))}state.cropX=(Math.random()-.5)*.9;state.cropY=(Math.random()-.5)*.9;view={zoom:1,panX:0,panY:0};syncUI();scheduleRender()}
+$('#randomSurfaceBtn').onclick=randomSurface;
+$('#resetBtn').onclick=()=>{pushHistory();state={...defaults};view={zoom:1,panX:0,panY:0};syncUI();scheduleRender()};
+$('#undoBtn').onclick=()=>{if(!undo.length)return;redo.push(snapshot());restoreSnapshot(undo.pop())};$('#redoBtn').onclick=()=>{if(!redo.length)return;undo.push(snapshot());restoreSnapshot(redo.pop())};
+function viewChange(z){view.zoom=Math.max(.25,Math.min(16,z));syncUI();scheduleRender()}$('#zoomIn').onclick=()=>viewChange(view.zoom*1.25);$('#zoomOut').onclick=()=>viewChange(view.zoom/1.25);$('#fitView').onclick=()=>{view={zoom:1,panX:0,panY:0};syncUI();scheduleRender()};
+async function centerGeometry(){if(!beginTask('Centering geometry…'))return;const revision=previewRevision;let result='Geometry centered';try{const a=await renderRequest('analyze',192,192,null);if(revision!==previewRevision){result='Settings changed — center again';return}if((a.mass||0)<0.001){result='No geometry detected';return}pushHistory();state.cropX=Math.max(-2,Math.min(2,state.cropX+(0.5-a.centroidX)*state.cropW));state.cropY=Math.max(-2,Math.min(2,state.cropY+(0.5-a.centroidY)*state.cropH));syncUI();scheduleRender()}catch(err){console.error(err);result='Center failed'}finally{endTask(result)}}
+$('#centerBtn').onclick=centerGeometry;
+canvas.addEventListener('wheel',e=>{e.preventDefault();const old=view.zoom,nw=Math.max(.25,Math.min(16,old*Math.exp(-e.deltaY*.001)));const r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width-.5,my=(e.clientY-r.top)/r.height-.5;view.panX+=(mx/old-mx/nw);view.panY+=(my/old-my/nw);view.zoom=nw;syncUI();scheduleRender()},{passive:false});
+function placeGrabMarker(ev){const r=$('#viewportWrap').getBoundingClientRect();grabMarker.style.left=(ev.clientX-r.left)+'px';grabMarker.style.top=(ev.clientY-r.top)+'px';grabMarker.classList.add('on')}
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,px:view.panX,py:view.panY};placeGrabMarker(e);canvas.classList.add('dragging')});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const r=canvas.getBoundingClientRect();view.panX=drag.px-(e.clientX-drag.x)/r.width/view.zoom;view.panY=drag.py-(e.clientY-drag.y)/r.height/view.zoom;scheduleRender()});
+function endDrag(){drag=null;canvas.classList.remove('dragging');grabMarker.classList.remove('on')}canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('lostpointercapture',endDrag);
+window.addEventListener('resize',scheduleRender);
+for(const [name,p] of Object.entries(presets)){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{pushHistory();state={...state,...p,seed:randomSeed()};syncUI();scheduleRender()};$('#presetGrid').appendChild(b)}
+try{const saved=JSON.parse(localStorage.getItem('pixelmath.surfaceLab.v1')||'null');if(saved&&typeof saved==='object')state=validateRecipe(saved).config}catch{}
+bindControls();syncUI();scheduleRender();
+</script>
+
+</body>
+</html>
